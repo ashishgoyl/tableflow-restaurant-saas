@@ -146,19 +146,17 @@ if (!fs.existsSync(uploadsPath)) {
 }
 app.use('/uploads', express.static(uploadsPath));
 
-// 3. Serve Built React Client if available (Single-server non-Vercel production mode)
-if (!process.env.VERCEL) {
-  const clientDistPath = path.join(__dirname, '../../client/dist');
-  if (fs.existsSync(clientDistPath)) {
-    app.use(express.static(clientDistPath));
-    app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api')) {
-        return next();
-      }
-      res.sendFile(path.join(clientDistPath, 'index.html'));
-    });
-    console.log('📦 Serving production frontend bundle from:', clientDistPath);
-  }
+// 3. Serve Built React Client if available (Single-server production mode)
+const clientDistPath = path.join(__dirname, '../../client/dist');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+  console.log('📦 Serving production frontend bundle from:', clientDistPath);
 }
 
 // Global Error Handler
@@ -180,8 +178,8 @@ const startServer = async () => {
   }
 };
 
-// Only start listening when executed directly (not when imported by Vercel serverless)
-if (!process.env.VERCEL && require.main === module) {
+// Start listening when executed directly (local, Docker, or Vercel Container)
+if (require.main === module) {
   startServer();
 }
 
