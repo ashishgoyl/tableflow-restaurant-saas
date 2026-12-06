@@ -79,7 +79,8 @@ const createTable = async (req, res, next) => {
     // Generate QR Code data
     const host = req.headers?.['x-forwarded-host'] || (req.get ? req.get('host') : null) || req.headers?.host || 'localhost:5001';
     const protocol = (req.headers?.['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
-    const clientUrl = process.env.CLIENT_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `${protocol}://${host}`);
+    const envClientUrl = process.env.CLIENT_URL && !process.env.CLIENT_URL.includes('localhost') ? process.env.CLIENT_URL : null;
+    const clientUrl = envClientUrl || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `${protocol}://${host}`);
     const slug = restaurant ? restaurant.slug : 'honey-paji';
     const targetUrl = `/restaurant/${slug}/menu?table=${tableNumber}`;
     const fullTargetUrl = `${clientUrl}${targetUrl}`;
@@ -207,7 +208,8 @@ const getTableQr = async (req, res, next) => {
 
     const host = req.headers?.['x-forwarded-host'] || req.get('host');
     const protocol = (req.headers?.['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
-    const clientUrl = process.env.CLIENT_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `${protocol}://${host}`);
+    const envClientUrl = process.env.CLIENT_URL && !process.env.CLIENT_URL.includes('localhost') ? process.env.CLIENT_URL : null;
+    const clientUrl = envClientUrl || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `${protocol}://${host}`);
     const fullTargetUrl = `${clientUrl}/restaurant/${table.restaurant.slug}/menu?table=${table.tableNumber}`;
 
     const qrDataUrl = await QRCode.toDataURL(fullTargetUrl, {
