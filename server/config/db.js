@@ -19,6 +19,7 @@ const initDatabase = async () => {
     try {
       const mysqlSequelize = new Sequelize(dbUrl, {
         dialect: 'mysql',
+        dialectModule: require('mysql2'),
         logging: false,
         dialectOptions: process.env.DB_SSL === 'true' ? {
           ssl: {
@@ -52,6 +53,7 @@ const initDatabase = async () => {
         host: process.env.DB_HOST || '127.0.0.1',
         port: process.env.DB_PORT || 3306,
         dialect: 'mysql',
+        dialectModule: require('mysql2'),
         logging: false,
         dialectOptions: process.env.DB_SSL === 'true' ? {
           ssl: {
@@ -97,6 +99,7 @@ const initSqlite = async () => {
 
   const sqliteSequelize = new Sequelize({
     dialect: 'sqlite',
+    dialectModule: require('sqlite3'),
     storage: dbPath,
     logging: false
   });
