@@ -29,6 +29,7 @@ const staffRoutes = require('../routes/staffRoutes');
 const superAdminRoutes = require('../routes/superAdminRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 // Socket.IO configuration with CORS (active in non-serverless environments)
