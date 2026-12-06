@@ -1,0 +1,26 @@
+{
+  "name": "restaurant-saas-platform",
+  "version": "1.0.0",
+  "description": "Smart Restaurant Management & QR-Based Ordering SaaS Platform",
+  "scripts": {
+    "start": "node server/src/server.js",
+    "build": "npm run build --prefix client",
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "server": "npm start --prefix server",
+    "client": "npm run dev --prefix client"
+  },
+  "keywords": [
+    "restaurant-management",
+    "qr-ordering",
+    "kitchen-display-system",
+    "saas",
+    "react",
+    "nodejs",
+    "express",
+    "mysql",
+    "socket.io",
+    "tailwindcss"
+  ],
+  "author": "Google Antigravity Architect",
+  "license": "MIT"
+}

@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: #0e0e10;
+    --color-surface: #151518;
+    --color-surface-hover: #1b1b1f;
+    --color-border: #232328;
+    --color-border-subtle: #1c1c20;
+    --color-accent: #d9531e;
+    --color-accent-hover: #c24413;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: #f4f4f5;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Subtle, minimal human-designed scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+/* Clean, crisp surface containers & interactive micro-interactions */
+.surface-card {
+  background-color: #151518;
+  border: 1px solid #232328;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.surface-card:hover {
+  border-color: #2e2e36;
+}
+
+/* Highly tactile interactive cards (dishes, tables, stats) */
+.interactive-card {
+  background-color: #141417;
+  border: 1px solid #202025;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.15s ease,
+              box-shadow 0.18s ease,
+              background-color 0.15s ease;
+}
+.interactive-card:hover {
+  border-color: #33333d;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.45);
+}
+.interactive-card:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.surface-subtle {
+  background-color: #111113;
+  border: 1px solid #1c1c20;
+}
+
+/* Crisp tactile buttons */
+.btn-primary {
+  background-color: #d9531e;
+  color: #ffffff;
+  font-weight: 500;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+.btn-primary:hover {
+  background-color: #c24413;
+}
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-secondary {
+  background-color: #18181b;
+  border: 1px solid #27272a;
+  color: #e4e4e7;
+  font-weight: 500;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+.btn-secondary:hover {
+  background-color: #27272a;
+  border-color: #3f3f46;
+  color: #ffffff;
+}
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+/* Tactile interactive chip for quick filters, tags & allergies */
+.interactive-chip {
+  transition: all 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  user-select: none;
+}
+.interactive-chip:hover {
+  border-color: #3f3f46;
+}
+.interactive-chip:active {
+  transform: scale(0.95);
+}
+
+/* Tactile interactive button class */
+.interactive-btn {
+  transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.12s ease,
+              border-color 0.12s ease,
+              color 0.12s ease;
+  user-select: none;
+}
+.interactive-btn:active {
+  transform: scale(0.96);
+}
+
+/* Smooth interactive inputs with brand focus ring */
+.interactive-input {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.interactive-input:focus {
+  outline: none;
+  border-color: #d9531e !important;
+  box-shadow: 0 0 0 1px rgba(217, 83, 30, 0.4);
+}
+
+/* Pulsing live dot for active status indicators */
+.pulse-indicator {
+  position: relative;
+}
+.pulse-indicator::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0.55;
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Tabular numbers for prices, clocks, orders */
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide spin buttons on number input */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+
+/* Print specific styles for bills and KDS tickets */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
