@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Trash2, Plus, Minus, Tag, ShoppingBag, Utensils } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -28,11 +28,23 @@ export default function CartPage() {
 
   const { addToast } = useToast();
   const [couponInput, setCouponInput] = useState('');
+  const [availableCoupons, setAvailableCoupons] = useState([]);
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [orderNotes, setOrderNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [customerName] = useState('Aarav Gupta');
   const [customerPhone] = useState('+91 98765 11111');
+
+  useEffect(() => {
+    const slug = restaurantSlug || 'zaika';
+    api.get('/coupons/public', { params: { restaurantSlug: slug } })
+      .then(res => {
+        if (res.data.success) {
+          setAvailableCoupons(res.data.coupons || []);
+        }
+      })
+      .catch(() => {});
+  }, [restaurantSlug]);
 
   const handleApplyCoupon = async (codeToApply) => {
     const code = (codeToApply || couponInput).trim().toUpperCase();
@@ -298,24 +310,22 @@ export default function CartPage() {
               </button>
             </div>
 
-            {/* Quick Demo Coupons */}
-            <div className="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar">
-              <span className="text-[10px] text-zinc-500">Suggested:</span>
-              <button
-                type="button"
-                onClick={() => handleApplyCoupon('WELCOME20')}
-                className="px-2 py-0.5 rounded bg-[#1a1a20] border border-[#292934] text-zinc-300 text-[10px] font-mono hover:border-zinc-500"
-              >
-                WELCOME20 (-20%)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleApplyCoupon('TASTY50')}
-                className="px-2 py-0.5 rounded bg-[#1a1a20] border border-[#292934] text-zinc-300 text-[10px] font-mono hover:border-zinc-500"
-              >
-                TASTY50 (-₹50)
-              </button>
-            </div>
+            {/* Restaurant's Active Coupons */}
+            {availableCoupons.length > 0 && (
+              <div className="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar">
+                <span className="text-[10px] text-zinc-500 flex-shrink-0">Available:</span>
+                {availableCoupons.map(cpn => (
+                  <button
+                    key={cpn.id}
+                    type="button"
+                    onClick={() => handleApplyCoupon(cpn.code)}
+                    className="px-2 py-0.5 rounded bg-[#1a1a20] border border-[#292934] text-zinc-300 text-[10px] font-mono hover:border-zinc-500 flex-shrink-0"
+                  >
+                    {cpn.code} ({cpn.discountType === 'percentage' ? `-${cpn.discountValue}%` : `-₹${cpn.discountValue}`}{cpn.minOrderAmount > 0 ? ` • Min ₹${cpn.minOrderAmount}` : ''})
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

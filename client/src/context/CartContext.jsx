@@ -119,16 +119,20 @@ export const CartProvider = ({ children }) => {
   }, [cartItems]);
 
   const discountAmount = useMemo(() => {
-    if (!appliedCoupon) return 0;
-    if (appliedCoupon.calculatedDiscount) return parseFloat(appliedCoupon.calculatedDiscount);
+    if (!appliedCoupon || subtotal <= 0) return 0;
+    const minAmt = parseFloat(appliedCoupon.minOrderAmount || 0);
+    if (subtotal < minAmt) return 0;
+
+    let d = 0;
     if (appliedCoupon.discountType === 'percentage') {
-      let d = (subtotal * parseFloat(appliedCoupon.discountValue)) / 100;
+      d = (subtotal * parseFloat(appliedCoupon.discountValue || 0)) / 100;
       if (appliedCoupon.maxDiscountAmount && d > parseFloat(appliedCoupon.maxDiscountAmount)) {
         d = parseFloat(appliedCoupon.maxDiscountAmount);
       }
-      return d;
+    } else {
+      d = parseFloat(appliedCoupon.discountValue || 0);
     }
-    return parseFloat(appliedCoupon.discountValue || 0);
+    return Math.round(Math.min(d, subtotal) * 100) / 100;
   }, [subtotal, appliedCoupon]);
 
   const taxableAmount = Math.max(0, subtotal - discountAmount);

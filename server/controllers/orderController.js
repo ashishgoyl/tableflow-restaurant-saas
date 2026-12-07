@@ -136,7 +136,9 @@ const createOrder = async (req, res, next) => {
       });
 
       if (coupon && subtotal >= parseFloat(coupon.minOrderAmount || 0)) {
-        if (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date()) {
+        const notExpired = !coupon.expiresAt || new Date(coupon.expiresAt) > new Date();
+        const withinLimit = !coupon.usageLimit || (coupon.usedCount || 0) < coupon.usageLimit;
+        if (notExpired && withinLimit) {
           if (coupon.discountType === 'percentage') {
             discountAmount = (subtotal * parseFloat(coupon.discountValue)) / 100;
             if (coupon.maxDiscountAmount && discountAmount > parseFloat(coupon.maxDiscountAmount)) {
@@ -145,6 +147,8 @@ const createOrder = async (req, res, next) => {
           } else {
             discountAmount = parseFloat(coupon.discountValue);
           }
+          if (discountAmount > subtotal) discountAmount = subtotal;
+          discountAmount = Math.round(discountAmount * 100) / 100;
           appliedCouponCode = coupon.code;
           coupon.usedCount = (coupon.usedCount || 0) + 1;
           await coupon.save();
