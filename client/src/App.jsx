@@ -100,6 +100,7 @@ export default function App() {
               <Route path="menu" element={<MenuManagement />} />
               <Route path="categories" element={<CategoriesManagement />} />
               <Route path="tables" element={<TableManagement />} />
+              <Route path="stations" element={<KitchenStationsPage />} />
               <Route path="kitchen-stations" element={<KitchenStationsPage />} />
               <Route path="staff" element={<StaffManagement />} />
               <Route path="coupons" element={<CouponsManagement />} />
