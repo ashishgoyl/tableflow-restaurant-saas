@@ -17,14 +17,20 @@ const createWaiterRequest = async (req, res, next) => {
     }
 
     let table;
-    if (tableNumber) {
-      table = await Table.findOne({ where: { restaurantId: restaurant.id, tableNumber } });
-    } else if (bodyTableId) {
+    if (bodyTableId) {
       table = await Table.findByPk(bodyTableId);
+    }
+    if (!table && tableNumber) {
+      const cleanNum = String(tableNumber).trim().toLowerCase();
+      const allTables = await Table.findAll({ where: { restaurantId: restaurant.id, isActive: true } });
+      table = allTables.find(t => String(t.tableNumber).trim().toLowerCase() === cleanNum) || allTables[0];
+    }
+    if (!table) {
+      table = await Table.findOne({ where: { restaurantId: restaurant.id, isActive: true } });
     }
 
     if (!table) {
-      return res.status(404).json({ success: false, message: 'Table not found' });
+      return res.status(404).json({ success: false, message: 'No active tables found for this restaurant' });
     }
 
     const request = await WaiterRequest.create({
@@ -58,7 +64,7 @@ const createWaiterRequest = async (req, res, next) => {
 
 const getWaiterRequests = async (req, res, next) => {
   try {
-    const restaurantId = req.tenantId || req.query.restaurantId;
+    const restaurantId = req.tenantId || req.user?.restaurantId || req.headers['x-tenant-id'] || req.query.restaurantId;
     const { WaiterRequest, Table, User } = req.app.get('models');
 
     const where = {};

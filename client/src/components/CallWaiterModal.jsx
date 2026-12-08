@@ -25,8 +25,8 @@ export default function CallWaiterModal({ isOpen, onClose, restaurantSlug, table
     setSubmitting(true);
     try {
       await api.post('/waiter/call', {
-        restaurantSlug,
-        tableNumber,
+        restaurantSlug: restaurantSlug || 'zaika',
+        tableNumber: tableNumber || 'T01',
         requestType: selectedType,
         notes: customNote
       });

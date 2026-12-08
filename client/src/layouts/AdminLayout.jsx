@@ -55,6 +55,7 @@ export default function AdminLayout() {
 
   useEffect(() => {
     fetchWaiterRequests();
+    const pollInterval = setInterval(fetchWaiterRequests, 8000);
 
     const socket = getSocket();
     const restId = user?.restaurantId || 'rest_zaika_01';
@@ -81,6 +82,7 @@ export default function AdminLayout() {
     socket.on('waiter:call_updated', handleCallUpdated);
 
     return () => {
+      clearInterval(pollInterval);
       socket.off('waiter:call_new', handleNewWaiterCall);
       socket.off('waiter:new_request', handleNewWaiterCall);
       socket.off('waiter:call_updated', handleCallUpdated);
@@ -225,7 +227,7 @@ export default function AdminLayout() {
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-1">
+          <div className="grid grid-cols-2 gap-1">
             <Link
               to="/staff/kitchen"
               className="p-1.5 rounded-md bg-[#141417] hover:bg-[#1c1c22] border border-[#232328] flex flex-col items-center justify-center text-center transition"
@@ -246,15 +248,6 @@ export default function AdminLayout() {
               )}
               {!sidebarCollapsed && <span className="text-[9px] font-mono text-zinc-400 mt-0.5">Floor</span>}
             </button>
-
-            <Link
-              to="/staff/cashier"
-              className="p-1.5 rounded-md bg-[#141417] hover:bg-[#1c1c22] border border-[#232328] flex flex-col items-center justify-center text-center transition"
-              title="POS Cashier"
-            >
-              <Receipt className="w-3.5 h-3.5 text-purple-400" />
-              {!sidebarCollapsed && <span className="text-[9px] font-mono text-zinc-400 mt-0.5">POS</span>}
-            </Link>
           </div>
         </div>
 

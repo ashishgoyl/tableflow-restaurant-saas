@@ -17,20 +17,21 @@ export default function WaiterDashboard() {
 
   const fetchWaiterData = async () => {
     try {
-      const [reqRes, ordRes, tblRes] = await Promise.all([
-        api.get('/waiter/requests'),
-        api.get('/orders?status=ready'),
-        api.get('/tables')
+      const restParam = user?.restaurantId ? { params: { restaurantId: user.restaurantId } } : {};
+      const [reqRes, ordRes, tblRes] = await Promise.allSettled([
+        api.get('/waiter/requests', restParam),
+        api.get('/orders', { params: { status: 'ready', ...(user?.restaurantId ? { restaurantId: user.restaurantId } : {}) } }),
+        api.get('/tables', restParam)
       ]);
 
-      if (reqRes.data.success) {
-        setRequests(reqRes.data.requests);
+      if (reqRes.status === 'fulfilled' && reqRes.value.data.success) {
+        setRequests(reqRes.value.data.requests || []);
       }
-      if (ordRes.data.success) {
-        setReadyOrders(ordRes.data.orders);
+      if (ordRes.status === 'fulfilled' && ordRes.value.data.success) {
+        setReadyOrders(ordRes.value.data.orders || []);
       }
-      if (tblRes.data.success) {
-        setTables(tblRes.data.tables);
+      if (tblRes.status === 'fulfilled' && tblRes.value.data.success) {
+        setTables(tblRes.value.data.tables || []);
       }
     } catch (e) {
       console.error(e);
@@ -41,6 +42,7 @@ export default function WaiterDashboard() {
 
   useEffect(() => {
     fetchWaiterData();
+    const pollInterval = setInterval(fetchWaiterData, 5000);
 
     const socket = getSocket();
     const currentRestId = user?.restaurantId || 'rest_zaika_01';
@@ -72,6 +74,7 @@ export default function WaiterDashboard() {
     socket.on('order:ready_for_service', handleOrderReady);
 
     return () => {
+      clearInterval(pollInterval);
       socket.off('waiter:call_new', handleNewRequest);
       socket.off('waiter:new_request', handleNewRequest);
       socket.off('waiter:call_updated', fetchWaiterData);

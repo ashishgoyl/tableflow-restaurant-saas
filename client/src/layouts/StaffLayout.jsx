@@ -51,18 +51,6 @@ export default function StaffLayout() {
               <Bell className="w-3 h-3 text-amber-400" />
               <span>Waiter</span>
             </Link>
-
-            <Link
-              to="/staff/cashier"
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition ${
-                isCashier
-                  ? 'bg-[#1e1e24] text-zinc-100 border border-zinc-600'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Receipt className="w-3 h-3 text-purple-400" />
-              <span>Cashier</span>
-            </Link>
           </div>
         </div>
 
