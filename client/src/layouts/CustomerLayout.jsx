@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useSearchParams, useParams, Link, useLocation } from 'react-router-dom';
-import { Bell, ShoppingBag, Gamepad2, Receipt, ArrowRight, Utensils, ClipboardList } from 'lucide-react';
+import { Bell, ShoppingBag, Gamepad2, Receipt, ArrowRight, Utensils, ClipboardList, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import CallWaiterModal from '../components/CallWaiterModal';
 import { getSocket } from '../services/socket';
@@ -19,11 +19,28 @@ export default function CustomerLayout() {
     setTableNumber,
     cartItems,
     subtotal,
-    itemCount
+    itemCount,
+    customerName,
+    setCustomerName,
+    customerPhone,
+    setCustomerPhone
   } = useCart();
 
   const [waiterModalOpen, setWaiterModalOpen] = useState(false);
   const [restaurantName, setRestaurantName] = useState('');
+  const [showGuestModal, setShowGuestModal] = useState(() => {
+    return !localStorage.getItem('tableflow_customer_name') || !localStorage.getItem('tableflow_customer_phone');
+  });
+  const [guestNameInput, setGuestNameInput] = useState(customerName || '');
+  const [guestPhoneInput, setGuestPhoneInput] = useState(customerPhone || '');
+
+  const handleSaveGuestDetails = (e) => {
+    e.preventDefault();
+    if (!guestNameInput.trim() || !guestPhoneInput.trim()) return;
+    setCustomerName(guestNameInput.trim());
+    setCustomerPhone(guestPhoneInput.trim());
+    setShowGuestModal(false);
+  };
 
   useEffect(() => {
     if (restaurantSlug) {
@@ -158,6 +175,62 @@ export default function CustomerLayout() {
         restaurantSlug={restaurantSlug || 'zaika'}
         tableNumber={tableNumber || 'T01'}
       />
+
+      {/* Guest Name & Phone Prompt on Opening Menu */}
+      {showGuestModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <form
+            onSubmit={handleSaveGuestDetails}
+            className="w-full max-w-sm bg-[#141417] border border-[#27272f] rounded-2xl p-5 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#d9531e]/15 border border-[#d9531e]/30 flex items-center justify-center text-[#d9531e]">
+                <User className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-zinc-100">
+                  Welcome to {restaurantName || (restaurantSlug ? restaurantSlug.replace(/-/g, ' ') : 'TableFlow')}
+                </h3>
+                <p className="text-[11px] text-zinc-400 font-mono">
+                  Table {tableNumber || 'T01'} • Enter your details to order
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-400 mb-1">Your Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Rahul Sharma"
+                  value={guestNameInput}
+                  onChange={(e) => setGuestNameInput(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#101012] border border-[#25252c] focus:border-[#d9531e] rounded-lg text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-400 mb-1">Phone Number *</label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="e.g. 9876543210"
+                  value={guestPhoneInput}
+                  onChange={(e) => setGuestPhoneInput(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#101012] border border-[#25252c] focus:border-[#d9531e] rounded-lg text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none font-mono"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-xl bg-[#d9531e] hover:bg-[#c24413] text-white text-xs font-semibold transition"
+            >
+              Continue to Menu
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

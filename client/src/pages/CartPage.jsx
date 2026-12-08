@@ -23,7 +23,11 @@ export default function CartPage() {
     setTableNumber,
     appliedCoupon,
     applyCoupon,
-    removeCoupon
+    removeCoupon,
+    customerName,
+    setCustomerName,
+    customerPhone,
+    setCustomerPhone
   } = useCart();
 
   const { addToast } = useToast();
@@ -32,8 +36,6 @@ export default function CartPage() {
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [orderNotes, setOrderNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [customerName] = useState('Aarav Gupta');
-  const [customerPhone] = useState('+91 98765 11111');
 
   useEffect(() => {
     const slug = restaurantSlug || 'zaika';
@@ -81,13 +83,22 @@ export default function CartPage() {
   const handlePlaceOrder = async () => {
     if (cartItems.length === 0) return;
 
+    if (!customerName?.trim() || !customerPhone?.trim()) {
+      addToast({
+        title: 'Details required',
+        message: 'Please enter your name and phone number before placing the order.',
+        type: 'error'
+      });
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
         restaurantSlug: restaurantSlug || 'zaika',
         tableNumber: tableNumber || 'T01',
-        customerName,
-        customerPhone,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
         items: cartItems.map(item => ({
           id: item.id,
           name: item.name,
@@ -328,6 +339,33 @@ export default function CartPage() {
             )}
           </div>
         )}
+      </div>
+
+      {/* Diner Details */}
+      <div className="p-3 rounded-lg bg-[#141417] border border-[#202025] space-y-2">
+        <h4 className="text-[11px] font-medium text-zinc-300 uppercase tracking-wider">Your Details</h4>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="block text-[10px] text-zinc-500 mb-1">Name *</label>
+            <input
+              type="text"
+              placeholder="Your name"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              className="w-full px-2.5 py-1.5 bg-[#101012] border border-[#232328] focus:border-zinc-500 rounded text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] text-zinc-500 mb-1">Phone *</label>
+            <input
+              type="tel"
+              placeholder="Phone number"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              className="w-full px-2.5 py-1.5 bg-[#101012] border border-[#232328] focus:border-zinc-500 rounded text-xs text-zinc-200 placeholder-zinc-500 font-mono focus:outline-none"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Special Kitchen Notes */}

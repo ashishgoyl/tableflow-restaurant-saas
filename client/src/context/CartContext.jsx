@@ -17,11 +17,21 @@ export const CartProvider = ({ children }) => {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [taxRate, setTaxRate] = useState(5.0); // 5% GST
   const [serviceChargeRate, setServiceChargeRate] = useState(2.5); // 2.5%
+  const [customerName, setCustomerName] = useState(() => localStorage.getItem('tableflow_customer_name') || '');
+  const [customerPhone, setCustomerPhone] = useState(() => localStorage.getItem('tableflow_customer_phone') || '');
 
   // Save to localStorage
   useEffect(() => {
     localStorage.setItem('tableflow_cart', JSON.stringify(cartItems));
   }, [cartItems]);
+
+  useEffect(() => {
+    localStorage.setItem('tableflow_customer_name', customerName);
+  }, [customerName]);
+
+  useEffect(() => {
+    localStorage.setItem('tableflow_customer_phone', customerPhone);
+  }, [customerPhone]);
 
   const addToCart = (item, selectedCustomizations = [], selectedAddons = [], specialInstructions = '', quantity = 1) => {
     // Generate unique signature based on customizations and addons
@@ -165,7 +175,11 @@ export const CartProvider = ({ children }) => {
         setServiceChargeRate,
         serviceChargeAmount,
         grandTotal,
-        itemCount
+        itemCount,
+        customerName,
+        setCustomerName,
+        customerPhone,
+        setCustomerPhone
       }}
     >
       {children}
