@@ -1,11 +1,23 @@
 import React from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, Navigate } from 'react-router-dom';
 import { ChefHat, Bell, Receipt, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function StaffLayout() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const location = useLocation();
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#0e0e10] text-zinc-400 flex items-center justify-center text-xs font-mono">
+        Verifying staff session...
+      </div>
+    );
+  }
+
+  if (!user || !['owner', 'manager', 'kitchen', 'waiter', 'cashier', 'super_admin'].includes(user.role)) {
+    return <Navigate to="/login" replace />;
+  }
 
   const isKitchen = location.pathname.includes('/kitchen');
   const isWaiter = location.pathname.includes('/waiter');

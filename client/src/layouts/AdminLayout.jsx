@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   UtensilsCrossed,
@@ -36,13 +36,14 @@ export default function AdminLayout() {
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, loading: authLoading } = useAuth();
   const { addToast } = useToast();
 
   const currentRestName = user?.restaurant?.name || 'Restaurant Admin';
   const currentRestSlug = user?.restaurant?.slug || 'zaika';
 
   const fetchWaiterRequests = async () => {
+    if (!user) return;
     try {
       const res = await api.get('/waiter/requests');
       if (res.data.success) {
@@ -54,6 +55,7 @@ export default function AdminLayout() {
   };
 
   useEffect(() => {
+    if (!user) return;
     fetchWaiterRequests();
     const pollInterval = setInterval(fetchWaiterRequests, 8000);
 
@@ -138,6 +140,18 @@ export default function AdminLayout() {
     logout();
     navigate('/login');
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#0e0e10] text-zinc-400 flex items-center justify-center text-xs font-mono">
+        Verifying session...
+      </div>
+    );
+  }
+
+  if (!user || !['owner', 'manager', 'super_admin'].includes(user.role)) {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-[#0e0e10] text-zinc-100 flex flex-col md:flex-row font-sans">
