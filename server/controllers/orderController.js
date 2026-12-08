@@ -225,7 +225,7 @@ const createOrder = async (req, res, next) => {
 
 const getTableOrders = async (req, res, next) => {
   try {
-    const { restaurantSlug, restaurantId: qRestId, tableNumber, tableId: qTableId } = req.query;
+    const { restaurantSlug, restaurantId: qRestId, tableNumber, tableId: qTableId, orderIds } = req.query;
     const { Restaurant, Table, Order, OrderItem } = req.app.get('models');
 
     let restaurant = null;
@@ -239,19 +239,21 @@ const getTableOrders = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Restaurant not found' });
     }
 
-    let table = null;
-    if (qTableId) {
-      table = await Table.findOne({ where: { id: qTableId, restaurantId: restaurant.id } });
-    } else if (tableNumber) {
-      table = await Table.findOne({ where: { tableNumber, restaurantId: restaurant.id } });
-    }
+    const idList = orderIds
+      ? String(orderIds).split(',').map(s => s.trim()).filter(Boolean)
+      : [];
 
-    if (!table) {
-      return res.json({ success: true, restaurantName: restaurant.name, tableNumber: tableNumber || '', orders: [] });
+    if (idList.length === 0) {
+      return res.json({
+        success: true,
+        restaurantName: restaurant.name,
+        tableNumber: tableNumber || '',
+        orders: []
+      });
     }
 
     const orders = await Order.findAll({
-      where: { restaurantId: restaurant.id, tableId: table.id },
+      where: { restaurantId: restaurant.id, id: idList },
       order: [['createdAt', 'DESC']],
       limit: 30,
       include: [
@@ -263,7 +265,7 @@ const getTableOrders = async (req, res, next) => {
     res.json({
       success: true,
       restaurantName: restaurant.name,
-      tableNumber: table.tableNumber,
+      tableNumber: tableNumber || '',
       orders
     });
   } catch (err) {

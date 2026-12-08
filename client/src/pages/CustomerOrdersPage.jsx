@@ -27,15 +27,38 @@ export default function CustomerOrdersPage() {
   const [loading, setLoading] = useState(true);
 
   const fetchTableOrders = async () => {
+    const storageKey = `tableflow_my_orders_${slug}`;
+    let localOrders = [];
     try {
+      localOrders = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    } catch (e) {
+      localOrders = [];
+    }
+
+    if (localOrders.length === 0) {
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const orderIds = localOrders.map(o => o.id).filter(Boolean).join(',');
       const res = await api.get('/orders/table', {
-        params: { restaurantSlug: slug, tableNumber }
+        params: { restaurantSlug: slug, tableNumber, orderIds }
       });
-      if (res.data.success) {
-        setOrders(res.data.orders || []);
-      }
+
+      const serverOrders = res.data.success ? (res.data.orders || []) : [];
+      const serverMap = new Map(serverOrders.map(o => [o.id, o]));
+
+      // Merge: prefer live server order if found, otherwise keep local cached order
+      const merged = localOrders.map(lo => serverMap.get(lo.id) || lo);
+      setOrders(merged);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(merged));
+      } catch (e) {}
     } catch (err) {
       console.error('Failed to fetch table order history:', err);
+      setOrders(localOrders);
     } finally {
       setLoading(false);
     }

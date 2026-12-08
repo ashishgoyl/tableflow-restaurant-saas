@@ -812,7 +812,7 @@ export default function OrderManagement() {
       {/* ========================================================================= */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-[#141417] border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#141417] border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <div>
                 <span className="text-[10px] font-bold text-[#FF8A50] uppercase tracking-wider">Live Order Inspection</span>
@@ -835,7 +835,10 @@ export default function OrderManagement() {
                 </div>
                 <div>
                   <span className="text-[10px] uppercase font-bold text-zinc-500 block">Customer</span>
-                  <span className="font-bold text-white">{selectedOrder.customerName || 'Guest'}</span>
+                  <span className="font-bold text-white block">{selectedOrder.customerName || 'Guest'}</span>
+                  {selectedOrder.customerPhone && (
+                    <span className="text-[10px] text-zinc-400 font-mono">{selectedOrder.customerPhone}</span>
+                  )}
                 </div>
                 <div>
                   <span className="text-[10px] uppercase font-bold text-zinc-500 block">Amount</span>
@@ -927,7 +930,7 @@ export default function OrderManagement() {
             {/* Receipt Header */}
             <div className="text-center space-y-1 border-b border-dashed border-zinc-300 pb-3">
               <div className="w-10 h-10 rounded-2xl bg-zinc-950 text-white flex items-center justify-center mx-auto mb-2 font-black text-base">
-                Z
+                {(user?.restaurant?.name || 'R')[0].toUpperCase()}
               </div>
               <h3 className="font-black text-sm uppercase tracking-wide">
                 {user?.restaurant?.name || 'Restaurant Dining'}

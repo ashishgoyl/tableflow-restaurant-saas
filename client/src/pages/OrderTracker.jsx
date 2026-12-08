@@ -25,12 +25,20 @@ export default function OrderTracker() {
       const res = await api.get(`/orders/${orderId}`);
       if (res.data.success) {
         setOrder(res.data.order);
+        return;
       }
     } catch (e) {
-      console.error('Failed to fetch order:', e);
+      console.error('Failed to fetch order from API, checking local cache:', e);
     } finally {
       setLoading(false);
     }
+
+    try {
+      const slug = restaurantSlug || 'zaika';
+      const localOrders = JSON.parse(localStorage.getItem(`tableflow_my_orders_${slug}`) || '[]');
+      const found = localOrders.find(o => o.id === orderId);
+      if (found) setOrder(found);
+    } catch (e) {}
   };
 
   useEffect(() => {

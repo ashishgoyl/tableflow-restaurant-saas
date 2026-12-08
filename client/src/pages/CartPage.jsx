@@ -113,6 +113,24 @@ export default function CartPage() {
 
       const res = await api.post('/orders', payload);
       if (res.data.success) {
+        try {
+          const slug = restaurantSlug || 'zaika';
+          const storageKey = `tableflow_my_orders_${slug}`;
+          const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
+          const savedOrder = {
+            ...res.data.order,
+            items: res.data.order.items || cartItems.map(ci => ({
+              id: ci.cartItemId,
+              itemName: ci.name,
+              quantity: ci.quantity,
+              unitPrice: ci.unitPrice,
+              totalPrice: ci.totalPrice
+            }))
+          };
+          const updated = [savedOrder, ...existing.filter(o => o.id !== savedOrder.id)].slice(0, 30);
+          localStorage.setItem(storageKey, JSON.stringify(updated));
+        } catch (e) {}
+
         playSuccessFanfare();
         clearCart();
         addToast({
